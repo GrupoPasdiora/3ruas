@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blitz da Semana — Porto Velho</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: linear-gradient(180deg, #eaf3fb 0%, #f0f7fb 100%);
+  color: #0a1f3d;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+header {
+  background: linear-gradient(135deg, #0a2342 0%, #1e40af 50%, #2563eb 100%);
+  color: white;
+  padding: 22px 30px;
+  box-shadow: 0 4px 18px rgba(10,35,66,0.25);
+}
+header h1 { font-size: 22px; margin-bottom: 4px; }
+header .sub { font-size: 13px; opacity: 0.9; }
+header .meta {
+  display: inline-block;
+  background: rgba(255,255,255,0.15);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  margin-top: 8px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+/* STATS BAR */
+.stats-bar {
+  background: linear-gradient(90deg, #e6f1f9 0%, #f0f7fb 100%);
+  border-bottom: 2px solid #bfdbfe;
+  padding: 14px 20px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stat-item {
+  background: white;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #dbeafe;
+  box-shadow: 0 1px 4px rgba(10,35,66,0.06);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-width: 130px;
+}
+.stat-icon { font-size: 20px; }
+.stat-num { font-size: 18px; font-weight: 800; color: #0a1f3d; line-height: 1; }
+.stat-lbl { font-size: 11px; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-bar-fill { height: 4px; background: linear-gradient(90deg, #1e40af, #06b6d4); border-radius: 2px; margin-top: 4px; transition: width 0.5s; }
+
+/* TOOLBAR */
+.toolbar {
+  background: white;
+  padding: 12px 20px;
+  border-bottom: 1px solid #e0e0e0;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.toolbar input[type="text"] {
+  flex: 1;
+  min-width: 200px;
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 14px;
+}
+.toolbar button, .toolbar select {
+  padding: 8px 14px;
+  border: 1px solid #ddd;
+  background: white;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.toolbar button:hover { background: #eff6ff; border-color: #bfdbfe; }
+.toolbar button.active {
+  background: linear-gradient(135deg, #1e40af 0%, #06b6d4 100%);
+  color: white;
+  border-color: transparent;
+}
+.toolbar .btn-export {
+  background: linear-gradient(135deg, #0a2342 0%, #1e40af 50%, #06b6d4 100%);
+  color: white;
+  border-color: transparent;
+}
+.toolbar .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+
+main { padding: 20px; max-width: 1300px; margin: 0 auto; }
+
+/* WEEK PLAN */
+.week-plan {
+  background: white;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 22px;
+  box-shadow: 0 2px 8px rgba(10,35,66,0.06);
+}
+.week-plan h3 {
+  font-size: 16px;
+  margin-bottom: 12px;
+  color: #0a1f3d;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+.week-day {
+  background: #f0f7fb;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  padding: 10px 12px;
+  min-height: 110px;
+}
+.week-day.today { background: linear-gradient(135deg, #dbeafe, #f0f7fb); border-color: #1e40af; }
+.week-day .day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #bfdbfe;
+}
+.week-day .day-name { font-size: 11px; text-transform: uppercase; color: #475569; font-weight: 700; letter-spacing: 1px; }
+.week-day .day-date { font-size: 14px; font-weight: 700; color: #1e40af; }
+.week-day .day-count {
+  background: #1e40af;
+  color: white;
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.week-day .day-count.empty { background: #cbd5e1; }
+.week-appt {
+  background: white;
+  border-left: 3px solid #06b6d4;
+  padding: 4px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  margin-bottom: 3px;
+  cursor: pointer;
+}
+.week-appt:hover { background: #eff6ff; }
+.week-appt .nome { font-weight: 600; color: #0a1f3d; }
+.week-appt .periodo { font-size: 10px; color: #475569; }
+
+/* STATUS SECTIONS */
+.status-section {
+  background: white;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 18px;
+  box-shadow: 0 2px 8px rgba(10,35,66,0.06);
+}
+.status-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #dbeafe;
+}
+.status-header .icon { font-size: 24px; }
+.status-header h2 {
+  font-size: 18px;
+  color: #0a1f3d;
+  flex: 1;
+}
+.status-header .badge {
+  background: #1e40af;
+  color: white;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.status-section.priority { border: 2px solid #ef4444; }
+.status-section.priority .status-header { border-bottom-color: #fecaca; }
+.status-section.priority .badge { background: #ef4444; }
+.status-section.scheduled .badge { background: #f59e0b; }
+.status-section.done { opacity: 0.7; }
+.status-section.done .badge { background: #16a34a; }
+.status-section.collapsed .group-collapse-content { display: none; }
+
+/* RUA GROUPS */
+.rua-group {
+  margin-bottom: 14px;
+}
+.rua-group:last-child { margin-bottom: 0; }
+.rua-header {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e40af;
+  padding: 6px 10px;
+  background: linear-gradient(90deg, #eff6ff, transparent);
+  border-radius: 4px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rua-header .count {
+  background: #1e40af;
+  color: white;
+  font-size: 10px;
+  padding: 1px 7px;
+  border-radius: 8px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 12px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #dbeafe;
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: transform 0.15s, box-shadow 0.15s;
+  position: relative;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(10,35,66,0.1); }
+.card-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0a1f3d;
+  margin-bottom: 4px;
+  padding-right: 30px;
+}
+.addr-num-badge {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  background: linear-gradient(135deg, #1e40af, #06b6d4);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 12px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 6px rgba(30,64,175,0.25);
+  font-family: 'Courier New', monospace;
+}
+.addr-num-badge.unknown { background: #cbd5e1; color: #475569; font-weight: 600; }
+.card-cat {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.card-cat.med { background: #dbeafe; color: #1e3a8a; }
+.card-cat.odo { background: #cffafe; color: #0e7490; }
+.card-cat.salao { background: #fce7f3; color: #be185d; }
+.card-cat.estetica { background: #e0e7ff; color: #4338ca; }
+.card-cat.construcao { background: #fef9c3; color: #a16207; }
+.card-address { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+.card-tel {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.btn-tel {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0a1f3d;
+}
+.btn-tel:hover { background: #dbeafe; }
+.btn-tel.copied { background: #22c55e; color: white; border-color: #16a34a; }
+.card-no-tel {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  border: 1px solid #fde68a;
+}
+
+.card-info {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 12px;
+  margin-bottom: 8px;
+  color: #475569;
+}
+.card-info b { color: #0a1f3d; }
+
+.card-actions {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.btn {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-liguei { background: linear-gradient(135deg, #1e40af, #06b6d4); color: white; }
+.btn-agendar { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+.btn-visitei { background: linear-gradient(135deg, #16a34a, #15803d); color: white; }
+.btn-fechei { background: linear-gradient(135deg, #c026d3, #9333ea); color: white; }
+.btn-waze { background: linear-gradient(135deg, #0284c7, #06b6d4); color: white; text-decoration: none; display: inline-block; }
+.btn-wpp { background: linear-gradient(135deg, #1ea054, #25d366); color: white; text-decoration: none; display: inline-block; }
+.btn-nope { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+.btn-edit { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+.btn-back { background: #f1f5f9; color: #475569; }
+
+/* MODAL */
+.modal-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(10,35,66,0.5);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+.modal-bg.show { display: flex; }
+.modal {
+  background: white;
+  border-radius: 12px;
+  padding: 24px 28px;
+  width: 90%;
+  max-width: 480px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+.modal h2 { font-size: 18px; margin-bottom: 4px; color: #0a1f3d; }
+.modal .sub { font-size: 13px; color: #64748b; margin-bottom: 18px; }
+.modal .form-group { margin-bottom: 14px; }
+.modal label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.modal input, .modal select, .modal textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+.modal input:focus, .modal select:focus, .modal textarea:focus { border-color: #1e40af; }
+.modal textarea { min-height: 70px; resize: vertical; }
+.modal .form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.modal .pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.modal .pill {
+  background: #f1f5f9;
+  border: 2px solid transparent;
+  padding: 8px 14px;
+  border-radius: 18px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #0a1f3d;
+}
+.modal .pill.active { background: #1e40af; color: white; }
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #e0e0e0;
+}
+.modal-actions button {
+  padding: 9px 18px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+}
+.btn-cancel { background: #f1f5f9; color: #475569; }
+.btn-save { background: linear-gradient(135deg, #1e40af, #06b6d4); color: white; }
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: #0a1f3d;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 6px;
+  z-index: 200;
+  font-size: 14px;
+  opacity: 0;
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  border-left: 3px solid #06b6d4;
+  transform: translateY(10px);
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+@media (max-width: 700px) {
+  .week-grid { grid-template-columns: 1fr 1fr; }
+  .cards-grid { grid-template-columns: 1fr; }
+  .stats-bar { padding: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎯 Blitz da Semana — Porto Velho</h1>
+  <div class="sub">Visite os 43 estabelecimentos em uma semana</div>
+  <div class="meta" id="week-meta">Próxima semana</div>
+</header>
+
+<div class="stats-bar" id="stats-bar"></div>
+
+<div class="toolbar">
+  <input type="text" id="search" placeholder="🔍 Buscar por nome, rua, telefone..." oninput="render()">
+  <button data-rua="" class="active" onclick="setRua('')">Todas ruas</button>
+  <button data-rua="Av. Carlos Gomes" onclick="setRua('Av. Carlos Gomes')">Carlos Gomes (21)</button>
+  <button data-rua="Av. Pinheiro Machado" onclick="setRua('Av. Pinheiro Machado')">Pinheiro Machado (11)</button>
+  <button data-rua="R. Duque de Caxias" onclick="setRua('R. Duque de Caxias')">Duque de Caxias (11)</button>
+  <button class="btn-export" onclick="exportData()">💾 Backup</button>
+  <button class="btn-danger" onclick="resetData()">🗑 Resetar</button>
+</div>
+
+<main>
+  <div class="week-plan">
+    <h3>📅 <span>Plano da Semana</span> <span style="margin-left:auto; font-size:12px; color:#64748b; font-weight:400;">clique em qualquer card pra editar</span></h3>
+    <div class="week-grid" id="week-grid"></div>
+  </div>
+
+  <div id="status-sections"></div>
+</main>
+
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal-content"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ DATA ============
+const SEED = [
+  // Av. Carlos Gomes - Médicas/Estéticas
+  {id:1, nome:"CenterPlástica — Cirurgia Plástica", cat:"med", endereco:"Av. Carlos Gomes, 2119", rua:"Av. Carlos Gomes", tel:"(69) 99981-3302"},
+  {id:2, nome:"Clínica de Olhos Rondônia", cat:"med", endereco:"Av. Carlos Gomes, 2092", rua:"Av. Carlos Gomes", tel:"(69) 3223-9339"},
+  {id:3, nome:"Acalantto Laser e Estética Avançada", cat:"estetica", endereco:"Av. Carlos Gomes, 1920B", rua:"Av. Carlos Gomes", tel:"(69) 99228-0621"},
+  {id:4, nome:"Shizen Clínica (Dermatologia)", cat:"med", endereco:"Av. Carlos Gomes, 1322", rua:"Av. Carlos Gomes", tel:"(69) 3301-7009"},
+  {id:5, nome:"Zellare Podologia", cat:"estetica", endereco:"Av. Carlos Gomes, 2651", rua:"Av. Carlos Gomes", tel:"(69) 99247-9961"},
+  {id:6, nome:"Star Laser Porto Velho", cat:"estetica", endereco:"Av. Carlos Gomes / R. João Goulart, 2041 — Sala 3", rua:"Av. Carlos Gomes", tel:""},
+  // Carlos Gomes - Odonto
+  {id:7, nome:"Odontoart Clínica Odontológica", cat:"odo", endereco:"Av. Carlos Gomes, 2601", rua:"Av. Carlos Gomes", tel:"(69) 98494-8543"},
+  {id:8, nome:"Sorriso Metálico — Clínica Odontológica", cat:"odo", endereco:"Av. Carlos Gomes, 1578", rua:"Av. Carlos Gomes", tel:"(69) 3224-5489"},
+  {id:9, nome:"Odontonew", cat:"odo", endereco:"Av. Carlos Gomes, 2597", rua:"Av. Carlos Gomes", tel:"(69) 98422-0001"},
+  {id:10, nome:"Mendes Odontologia", cat:"odo", endereco:"Av. Carlos Gomes, 1799", rua:"Av. Carlos Gomes", tel:"(69) 99254-8464"},
+  {id:11, nome:"Oral ESTHETIC — Clínica Odontológica", cat:"odo", endereco:"Av. Carlos Gomes, 1315", rua:"Av. Carlos Gomes", tel:"(69) 99979-7850"},
+  {id:12, nome:"Clínica Odontológica Sorria Mais", cat:"odo", endereco:"Av. Carlos Gomes, 1223", rua:"Av. Carlos Gomes", tel:"(45) 99105-9963", obs:"DDD 45 — fora de PVH"},
+  // Carlos Gomes - Salões
+  {id:13, nome:"Ponto da Beleza", cat:"salao", endereco:"Av. Carlos Gomes, 2242", rua:"Av. Carlos Gomes", tel:"(69) 99365-7000"},
+  {id:14, nome:"Scove Club", cat:"salao", endereco:"Av. Carlos Gomes, 1625", rua:"Av. Carlos Gomes", tel:"(69) 99282-1140"},
+  {id:15, nome:"CN Studio Beauty — Depilação e Sobrancelhas", cat:"salao", endereco:"Av. Carlos Gomes, 1491", rua:"Av. Carlos Gomes", tel:""},
+  {id:16, nome:"Salão Schelley Hermsdorff", cat:"salao", endereco:"Av. Carlos Gomes, 1491", rua:"Av. Carlos Gomes", tel:"(69) 99210-8202"},
+  {id:17, nome:"Shiw Hair Salon", cat:"salao", endereco:"Av. Carlos Gomes, 1096", rua:"Av. Carlos Gomes", tel:""},
+  {id:18, nome:"Sempre Bella Nails", cat:"salao", endereco:"Av. Carlos Gomes", rua:"Av. Carlos Gomes", tel:""},
+  {id:19, nome:"Lu Cabeleleiros", cat:"salao", endereco:"Av. Carlos Gomes, 2309 — LJ11", rua:"Av. Carlos Gomes", tel:""},
+  // Carlos Gomes - Construção
+  {id:20, nome:"Comercial Portomat", cat:"construcao", endereco:"Av. Carlos Gomes, 2743", rua:"Av. Carlos Gomes", tel:"(69) 3224-7529"},
+  {id:21, nome:"Leo Materiais de Construção", cat:"construcao", endereco:"Av. Carlos Gomes, 1273", rua:"Av. Carlos Gomes", tel:"(69) 99281-3679"},
+
+  // Av. Pinheiro Machado - Médicas/Estéticas
+  {id:22, nome:"CLÍNICA VIVA MULHER — Ginecologia e Obstetrícia", cat:"med", endereco:"Av. Pinheiro Machado, 4161", rua:"Av. Pinheiro Machado", tel:"(69) 99907-9977"},
+  {id:23, nome:"Florescer Saúde e Estética", cat:"estetica", endereco:"Av. Pinheiro Machado, 1961", rua:"Av. Pinheiro Machado", tel:"(69) 99217-7387"},
+  {id:24, nome:"Paula Soliz — Despigmentação a Laser / Micropigmentação", cat:"estetica", endereco:"Av. Pinheiro Machado, 2441", rua:"Av. Pinheiro Machado", tel:"(69) 99209-5026"},
+  {id:25, nome:"Sculp Clínica — Estética Avançada", cat:"estetica", endereco:"Av. Pinheiro Machado / R. Quintino Bocaiúva, 1740", rua:"Av. Pinheiro Machado", tel:"(69) 99351-8668"},
+  // Pinheiro Machado - Odonto
+  {id:26, nome:"Primer Odonto & Saúde", cat:"odo", endereco:"Av. Pinheiro Machado, 1513", rua:"Av. Pinheiro Machado", tel:"(69) 93229-0444"},
+  {id:27, nome:"Dental Prime", cat:"odo", endereco:"Av. Pinheiro Machado, 1513", rua:"Av. Pinheiro Machado", tel:"(69) 99281-6661"},
+  {id:28, nome:"Odonto's Clínica Odontológica Especializada", cat:"odo", endereco:"Av. Pinheiro Machado, 4220", rua:"Av. Pinheiro Machado", tel:"(69) 3225-3866"},
+  {id:29, nome:"Dr. João Ricardo Lins", cat:"odo", endereco:"Galeria Via Pinheiro — Av. Pinheiro Machado, 2441 — Sala 2", rua:"Av. Pinheiro Machado", tel:"(69) 98114-9484"},
+  {id:30, nome:"Clínica Evidence Odontologia e Estética Facial", cat:"odo", endereco:"Av. Pinheiro Machado / Av. Rio Madeira, 4215", rua:"Av. Pinheiro Machado", tel:"(69) 98405-9828"},
+  {id:31, nome:"Dra Márcia Mendonça — Odontopediatria", cat:"odo", endereco:"Av. Pinheiro Machado, 4161", rua:"Av. Pinheiro Machado", tel:"(69) 98111-5000"},
+  // Pinheiro Machado - Salão
+  {id:32, nome:"ESTAÇÃO DA BELEZA", cat:"salao", endereco:"Av. Pinheiro Machado, 697", rua:"Av. Pinheiro Machado", tel:"(69) 3229-0591"},
+
+  // R. Duque de Caxias - Médicas
+  {id:33, nome:"Clínica Saúde e Vida — Porto Velho", cat:"med", endereco:"R. Duque de Caxias, 2229", rua:"R. Duque de Caxias", tel:"(69) 3302-0269"},
+  {id:34, nome:"Kaspen Clínica Diagnóstica", cat:"med", endereco:"R. Duque de Caxias (Centro)", rua:"R. Duque de Caxias", tel:""},
+  {id:35, nome:"Dra Elisiane Tonoli — Dermatologia Clínica e Pediátrica", cat:"med", endereco:"R. Duque de Caxias, 488", rua:"R. Duque de Caxias", tel:""},
+  {id:36, nome:"Longevity Clínica de Estética", cat:"estetica", endereco:"R. José Bonifácio, 1012 — 1° Piso (próx. Duque)", rua:"R. Duque de Caxias", tel:"(69) 2141-7288"},
+  // Duque - Odonto
+  {id:37, nome:"Uniclin Clínica Odontológica", cat:"odo", endereco:"R. Duque de Caxias, 2700", rua:"R. Duque de Caxias", tel:"(69) 99209-1632"},
+  {id:38, nome:"Officedente", cat:"odo", endereco:"R. Duque de Caxias, 755", rua:"R. Duque de Caxias", tel:"(69) 99328-2228"},
+  {id:39, nome:"COLT Odontologia e Saúde", cat:"odo", endereco:"R. Duque de Caxias, 755C", rua:"R. Duque de Caxias", tel:"(69) 98448-0104"},
+  {id:40, nome:"Implante e Prótese Dentária — Dra Brenda Alencar Leismann", cat:"odo", endereco:"R. Duque de Caxias, 1470 — sala 05", rua:"R. Duque de Caxias", tel:"(69) 99286-2494"},
+  // Duque - Salões
+  {id:41, nome:"Spaço Dellas", cat:"salao", endereco:"R. Duque de Caxias, 1787", rua:"R. Duque de Caxias", tel:"(69) 3229-0406"},
+  {id:42, nome:"Spa da Beleza", cat:"salao", endereco:"R. Duque de Caxias, 2270", rua:"R. Duque de Caxias", tel:"(69) 99314-8424"},
+  {id:43, nome:"Beauty & Co", cat:"salao", endereco:"R. Duque de Caxias, 1611", rua:"R. Duque de Caxias", tel:"(69) 99321-2553"}
+];
+
+const CAT_LABEL = { med:"🏥 Médica", odo:"🦷 Odontologia", salao:"💇 Salão", estetica:"💎 Estética", construcao:"🧱 Construção" };
+const STORAGE = "blitz_semana_pvh_v1";
+
+let data = [];
+let filterRua = "";
+let editingId = null;
+let editingAction = null;
+
+// ============ DATE HELPERS ============
+function getNextWeek() {
+  const now = new Date();
+  now.setHours(12,0,0,0);
+  const day = now.getDay(); // 0=dom, 1=seg, etc
+  const monday = new Date(now);
+  // Next Monday: if today is Mon (1), add 7; otherwise add (8 - day) % 7 or 1 if today is sun
+  const daysToMon = day === 0 ? 1 : (8 - day);
+  monday.setDate(now.getDate() + daysToMon);
+  const days = [];
+  for (let i = 0; i < 5; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    days.push(d);
+  }
+  return days;
+}
+const WEEK_DAYS = getNextWeek();
+const WEEK_LABELS = ["seg","ter","qua","qui","sex"];
+const WEEK_LABEL_FULL = ["Segunda","Terça","Quarta","Quinta","Sexta"];
+
+function dateToKey(d) { return d.toISOString().slice(0,10); }
+
+// Extrai o número da rua do endereço para ordenar (488 antes de 2229)
+function extractAddrNum(addr) {
+  if (!addr) return 99999;
+  // Tenta pegar o primeiro número que aparece após uma vírgula (formato típico "Rua X, NÚMERO")
+  const afterComma = addr.match(/,\s*(\d+)/);
+  if (afterComma) return parseInt(afterComma[1]);
+  // Senão, primeiro número geral
+  const any = addr.match(/(\d{2,5})/);
+  return any ? parseInt(any[1]) : 99999;
+}
+// Retorna a string do número como aparece (preserva sufixo tipo "1920B", "755C")
+function extractAddrNumStr(addr) {
+  if (!addr) return "—";
+  const afterComma = addr.match(/,\s*(\d+[A-Za-z]?)/);
+  if (afterComma) return afterComma[1];
+  const any = addr.match(/(\d{2,5}[A-Za-z]?)/);
+  return any ? any[1] : "—";
+}
+function fmtBR(iso) {
+  if (!iso) return "";
+  const d = new Date(iso + "T12:00:00");
+  return d.getDate().toString().padStart(2,"0") + "/" + (d.getMonth()+1).toString().padStart(2,"0");
+}
+function weekdayName(iso) {
+  if (!iso) return "";
+  const d = new Date(iso + "T12:00:00");
+  return ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"][d.getDay()];
+}
+
+// ============ STORAGE ============
+function load() {
+  const stored = JSON.parse(localStorage.getItem(STORAGE) || "null");
+  if (stored) {
+    data = stored;
+    // Migration: add new seeds not present
+    const ids = new Set(data.map(d => d.id));
+    SEED.forEach(s => {
+      if (!ids.has(s.id)) data.push(initEntry(s));
+    });
+    save();
+  } else {
+    data = SEED.map(initEntry);
+    save();
+  }
+}
+function initEntry(s) {
+  return {
+    ...s,
+    status: s.tel ? "ligar" : "visitar_direto",
+    data_visita: "",
+    periodo: "",
+    responsavel: "",
+    retornar_data: "",
+    notas: "",
+    valor_venda: "",
+    produto: "",
+    historico: []
+  };
+}
+function save() { localStorage.setItem(STORAGE, JSON.stringify(data)); }
+
+// ============ STATS / RENDER ============
+function setRua(r) {
+  filterRua = r;
+  document.querySelectorAll(".toolbar button[data-rua]").forEach(b => b.classList.toggle("active", b.dataset.rua === r));
+  render();
+}
+
+function render() {
+  const q = document.getElementById("search").value.toLowerCase();
+  const matches = (it) => {
+    if (filterRua && it.rua !== filterRua) return false;
+    if (q) {
+      const hay = (it.nome + " " + it.endereco + " " + it.rua + " " + it.tel + " " + it.responsavel + " " + it.notas).toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  };
+
+  const total = data.length;
+  const visited = data.filter(d => d.status === "visitei" || d.status === "fechei").length;
+  const scheduled = data.filter(d => d.status === "agendada").length;
+  const called = data.filter(d => d.status !== "ligar" && d.status !== "visitar_direto").length;
+  const closed = data.filter(d => d.status === "fechei").length;
+  const valor = data.filter(d => d.status === "fechei").reduce((s,d) => s + (parseFloat(d.valor_venda)||0), 0);
+
+  document.getElementById("stats-bar").innerHTML = `
+    <div class="stat-item">
+      <div class="stat-icon">🎯</div>
+      <div><div class="stat-num">${visited}/${total}</div><div class="stat-lbl">Visitados</div>
+      <div class="stat-bar-fill" style="width: ${Math.round(visited/total*100)}%; max-width:80px;"></div></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">📞</div>
+      <div><div class="stat-num">${called}</div><div class="stat-lbl">Já contatados</div></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">📅</div>
+      <div><div class="stat-num">${scheduled}</div><div class="stat-lbl">Agendados</div></div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">💼</div>
+      <div><div class="stat-num">${closed}</div><div class="stat-lbl">Fecharam</div></div>
+    </div>
+    ${valor > 0 ? `<div class="stat-item">
+      <div class="stat-icon">💰</div>
+      <div><div class="stat-num">R$ ${valor.toLocaleString("pt-BR",{minimumFractionDigits:0})}</div><div class="stat-lbl">Faturado</div></div>
+    </div>` : ""}
+  `;
+
+  // Week plan
+  const todayKey = new Date().toISOString().slice(0,10);
+  document.getElementById("week-grid").innerHTML = WEEK_DAYS.map((d, i) => {
+    const k = dateToKey(d);
+    const dayAppts = data.filter(x => x.data_visita === k);
+    const isToday = k === todayKey;
+    return `<div class="week-day ${isToday?'today':''}">
+      <div class="day-header">
+        <div>
+          <div class="day-name">${WEEK_LABEL_FULL[i]}</div>
+          <div class="day-date">${d.getDate()}/${(d.getMonth()+1).toString().padStart(2,"0")}</div>
+        </div>
+        <div class="day-count ${dayAppts.length===0?'empty':''}">${dayAppts.length}</div>
+      </div>
+      <div>${dayAppts.map(a => `<div class="week-appt" onclick="openModal(${a.id}, 'editar')">
+        <div class="nome">${a.nome.length>22 ? a.nome.slice(0,22)+'…' : a.nome}</div>
+        <div class="periodo">${a.periodo === 'manha' ? '☀ Manhã' : a.periodo === 'tarde' ? '🌇 Tarde' : ''} · ${a.rua.split(" ").slice(-1)[0]}</div>
+      </div>`).join("")}</div>
+    </div>`;
+  }).join("");
+
+  // Status sections
+  const filtered = data.filter(matches);
+  const sections = [
+    { key:"ligar", icon:"📞", title:"A ligar (com telefone)", priority:true, filter: d => d.status === "ligar" },
+    { key:"retornar", icon:"🔁", title:"Retornar ligação", filter: d => d.status === "retornar" },
+    { key:"agendada", icon:"📅", title:"Visitas agendadas", scheduled:true, filter: d => d.status === "agendada" },
+    { key:"visitar_direto", icon:"🚶", title:"Visitar direto (sem telefone)", filter: d => d.status === "visitar_direto" },
+    { key:"visitei", icon:"✅", title:"Visitados", done:true, filter: d => d.status === "visitei" },
+    { key:"fechei", icon:"💼", title:"Fecharam negócio", done:true, filter: d => d.status === "fechei" },
+    { key:"nope", icon:"❌", title:"Sem interesse", done:true, filter: d => d.status === "nope" }
+  ];
+
+  document.getElementById("status-sections").innerHTML = sections.map(sec => {
+    const list = filtered.filter(sec.filter);
+    if (!list.length) return "";
+    const ruaMap = {};
+    list.forEach(d => { if (!ruaMap[d.rua]) ruaMap[d.rua] = []; ruaMap[d.rua].push(d); });
+    const ruaKeys = Object.keys(ruaMap).sort();
+
+    // Ordenar cada rua por número do endereço (ascendente)
+    ruaKeys.forEach(rua => {
+      ruaMap[rua].sort((a, b) => extractAddrNum(a.endereco) - extractAddrNum(b.endereco));
+    });
+
+    return `<div class="status-section ${sec.priority?'priority':''} ${sec.scheduled?'scheduled':''} ${sec.done?'done':''}">
+      <div class="status-header">
+        <span class="icon">${sec.icon}</span>
+        <h2>${sec.title}</h2>
+        <span class="badge">${list.length}</span>
+      </div>
+      ${ruaKeys.map(rua => {
+        const minNum = extractAddrNum(ruaMap[rua][0].endereco);
+        const maxNum = extractAddrNum(ruaMap[rua][ruaMap[rua].length-1].endereco);
+        const rangeText = minNum < 99999 && maxNum < 99999 && minNum !== maxNum ? ` <span style="font-weight:400; color:#64748b; font-size:11px;">· nº ${minNum} → ${maxNum < 99999 ? maxNum : '?'}</span>` : '';
+        return `<div class="rua-group">
+          <div class="rua-header">📍 ${rua} <span class="count">${ruaMap[rua].length}</span>${rangeText}</div>
+          <div class="cards-grid">${ruaMap[rua].map(renderCard).join("")}</div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  }).join("") || `<div style="text-align:center; padding:60px 20px; color:#94a3b8;"><h3 style="margin-bottom:8px;">Nenhum estabelecimento neste filtro</h3><p>Ajuste a busca ou o filtro de rua.</p></div>`;
+}
+
+function renderCard(d) {
+  const catLabel = CAT_LABEL[d.cat] || d.cat;
+  const tel = d.tel;
+  const phoneRow = tel
+    ? `<div class="card-tel">
+        <button class="btn-tel" onclick="copyTel('${tel}', this)" title="Clique pra copiar">📋 ${tel}</button>
+        <a class="btn btn-wpp" href="https://wa.me/55${tel.replace(/\D/g,'')}" target="_blank">WhatsApp</a>
+      </div>`
+    : `<div class="card-no-tel">⚠️ Sem telefone — visitar pessoalmente</div>`;
+
+  let info = "";
+  if (d.status === "agendada") {
+    const dataLbl = d.data_visita ? `${weekdayName(d.data_visita)} ${fmtBR(d.data_visita)}` : "—";
+    const perLbl = d.periodo === "manha" ? "☀ Manhã" : d.periodo === "tarde" ? "🌇 Tarde" : "";
+    info = `<div class="card-info"><b>📅 ${dataLbl}</b> ${perLbl}${d.responsavel ? `<br><b>👤</b> ${d.responsavel}` : ""}${d.notas ? `<br>📝 ${d.notas}` : ""}</div>`;
+  } else if (d.status === "retornar") {
+    const dataLbl = d.retornar_data ? `${weekdayName(d.retornar_data)} ${fmtBR(d.retornar_data)}` : "depois";
+    info = `<div class="card-info"><b>🔁 Retornar:</b> ${dataLbl}${d.notas ? `<br>📝 ${d.notas}` : ""}</div>`;
+  } else if (d.status === "fechei") {
+    info = `<div class="card-info" style="background:#dcfce7;"><b style="color:#15803d;">💼 ${d.produto || "Venda"}</b><br><b>R$ ${parseFloat(d.valor_venda||0).toLocaleString("pt-BR",{minimumFractionDigits:2})}</b></div>`;
+  } else if (d.notas) {
+    info = `<div class="card-info">📝 ${d.notas}</div>`;
+  }
+
+  const actions = renderActions(d);
+
+  const numStr = extractAddrNumStr(d.endereco);
+  const numUnknown = numStr === "—";
+
+  return `<div class="card">
+    <div class="addr-num-badge ${numUnknown?'unknown':''}">${numUnknown ? "s/nº" : "nº " + numStr}</div>
+    <div class="card-name">${d.nome}</div>
+    <div><span class="card-cat ${d.cat}">${catLabel}</span>${d.obs ? `<span class="card-cat" style="background:#fee2e2; color:#b91c1c; margin-left:4px;">${d.obs}</span>` : ""}</div>
+    <div class="card-address">📍 ${d.endereco}</div>
+    ${phoneRow}
+    ${info}
+    <div class="card-actions">${actions}</div>
+  </div>`;
+}
+
+function renderActions(d) {
+  const wazeUrl = "https://waze.com/ul?q=" + encodeURIComponent(d.endereco + ", Porto Velho, RO") + "&navigate=yes";
+  if (d.status === "ligar") {
+    return `<button class="btn btn-liguei" onclick="openModal(${d.id}, 'liguei')">📞 Liguei</button>
+      <a class="btn btn-waze" href="${wazeUrl}" target="_blank">🗺 Waze</a>
+      <button class="btn btn-nope" onclick="setStatus(${d.id}, 'nope')">❌</button>`;
+  }
+  if (d.status === "retornar") {
+    return `<button class="btn btn-liguei" onclick="openModal(${d.id}, 'liguei')">📞 Liguei de novo</button>
+      <button class="btn btn-agendar" onclick="openModal(${d.id}, 'agendar')">📅 Agendar</button>
+      <a class="btn btn-waze" href="${wazeUrl}" target="_blank">🗺</a>
+      <button class="btn btn-edit" onclick="openModal(${d.id}, 'editar')">✏️</button>`;
+  }
+  if (d.status === "agendada") {
+    return `<a class="btn btn-waze" href="${wazeUrl}" target="_blank">🗺 Waze</a>
+      <button class="btn btn-visitei" onclick="openModal(${d.id}, 'visitei')">✅ Visitei!</button>
+      <button class="btn btn-fechei" onclick="openModal(${d.id}, 'fechei')">💼 Fechou!</button>
+      <button class="btn btn-edit" onclick="openModal(${d.id}, 'editar')">✏️</button>`;
+  }
+  if (d.status === "visitar_direto") {
+    return `<a class="btn btn-waze" href="${wazeUrl}" target="_blank">🗺 Waze</a>
+      <button class="btn btn-agendar" onclick="openModal(${d.id}, 'agendar')">📅 Agendar</button>
+      <button class="btn btn-visitei" onclick="openModal(${d.id}, 'visitei')">✅ Já visitei</button>
+      <button class="btn btn-edit" onclick="openModal(${d.id}, 'editar')">✏️</button>`;
+  }
+  if (d.status === "visitei") {
+    return `<button class="btn btn-fechei" onclick="openModal(${d.id}, 'fechei')">💼 Fecharam!</button>
+      <button class="btn btn-nope" onclick="setStatus(${d.id}, 'nope')">❌ Não fecharam</button>
+      <button class="btn btn-back" onclick="setStatus(${d.id}, 'ligar')">↩ Reabrir</button>`;
+  }
+  if (d.status === "fechei" || d.status === "nope") {
+    return `<button class="btn btn-edit" onclick="openModal(${d.id}, 'editar')">✏️ Editar</button>
+      <button class="btn btn-back" onclick="setStatus(${d.id}, 'ligar')">↩ Reabrir</button>`;
+  }
+  return "";
+}
+
+// ============ HELPERS ============
+function copyTel(tel, btn) {
+  navigator.clipboard.writeText(tel).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = "✓ Copiado!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.remove("copied"); }, 1300);
+  });
+}
+
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+function setStatus(id, st) {
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+  d.status = st;
+  d.historico.push({ data: new Date().toISOString(), acao: "Status mudou para " + st });
+  save();
+  render();
+  toast("Atualizado");
+}
+
+// ============ MODAL ============
+function openModal(id, action) {
+  editingId = id;
+  editingAction = action;
+  const d = data.find(x => x.id === id);
+  if (!d) return;
+
+  // Default date for "agendar" = monday next week
+  const defaultDate = dateToKey(WEEK_DAYS[0]);
+
+  if (action === "liguei") {
+    document.getElementById("modal-content").innerHTML = `
+      <h2>📞 Liguei pra ${d.nome}</h2>
+      <div class="sub">${d.endereco}</div>
+      <div class="form-group">
+        <label>O responsável administrativo está?</label>
+        <div class="pills">
+          <button type="button" class="pill" onclick="selectPill(this, 'm-resp', 'sim')">✓ Sim, falou comigo</button>
+          <button type="button" class="pill" onclick="selectPill(this, 'm-resp', 'depois')">⏰ Não, mas volta dia X</button>
+          <button type="button" class="pill" onclick="selectPill(this, 'm-resp', 'nope')">❌ Sem interesse</button>
+        </div>
+        <input type="hidden" id="m-resp" value="">
+      </div>
+      <div id="m-dynamic"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveLiguei()">Salvar</button>
+      </div>
+    `;
+  } else if (action === "agendar") {
+    const todayK = new Date().toISOString().slice(0,10);
+    document.getElementById("modal-content").innerHTML = `
+      <h2>📅 Agendar visita</h2>
+      <div class="sub">${d.nome}</div>
+      <div class="form-group">
+        <label>Nome do responsável</label>
+        <input type="text" id="m-responsavel" value="${d.responsavel||''}" placeholder="Ex: Maria">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data</label>
+          <input type="date" id="m-data" min="${todayK}" value="${d.data_visita || defaultDate}">
+        </div>
+        <div class="form-group">
+          <label>Período</label>
+          <div class="pills">
+            <button type="button" class="pill ${d.periodo==='manha'?'active':''}" onclick="selectPill(this, 'm-periodo', 'manha')">☀ Manhã</button>
+            <button type="button" class="pill ${d.periodo==='tarde'?'active':''}" onclick="selectPill(this, 'm-periodo', 'tarde')">🌇 Tarde</button>
+          </div>
+          <input type="hidden" id="m-periodo" value="${d.periodo||''}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="m-notas" placeholder="Sala 3, perguntar pelo administrativo...">${d.notas||''}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveAgendar()">Agendar</button>
+      </div>
+    `;
+  } else if (action === "visitei") {
+    document.getElementById("modal-content").innerHTML = `
+      <h2>✅ Marcar como visitada</h2>
+      <div class="sub">${d.nome}</div>
+      <div class="form-group">
+        <label>Como foi a visita?</label>
+        <textarea id="m-notas" placeholder="Resumo da conversa, próximos passos...">${d.notas||''}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveVisitei()">Salvar visita</button>
+      </div>
+    `;
+  } else if (action === "fechei") {
+    document.getElementById("modal-content").innerHTML = `
+      <h2>💼 Fechei venda!</h2>
+      <div class="sub">${d.nome}</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor (R$)</label>
+          <input type="number" id="m-valor" step="0.01" min="0" value="${d.valor_venda||''}" placeholder="2500">
+        </div>
+        <div class="form-group">
+          <label>Produto/serviço</label>
+          <input type="text" id="m-produto" value="${d.produto||''}" placeholder="Setup CRM">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="m-notas" placeholder="Prazo, condições...">${d.notas||''}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveFechei()">🎉 Registrar venda</button>
+      </div>
+    `;
+  } else if (action === "editar") {
+    const todayK = new Date().toISOString().slice(0,10);
+    document.getElementById("modal-content").innerHTML = `
+      <h2>✏️ Editar</h2>
+      <div class="sub">${d.nome}</div>
+      <div class="form-group">
+        <label>Status</label>
+        <select id="m-status">
+          <option value="ligar" ${d.status==='ligar'?'selected':''}>📞 A ligar</option>
+          <option value="retornar" ${d.status==='retornar'?'selected':''}>🔁 Retornar ligação</option>
+          <option value="agendada" ${d.status==='agendada'?'selected':''}>📅 Agendada</option>
+          <option value="visitar_direto" ${d.status==='visitar_direto'?'selected':''}>🚶 Visitar direto</option>
+          <option value="visitei" ${d.status==='visitei'?'selected':''}>✅ Visitada</option>
+          <option value="fechei" ${d.status==='fechei'?'selected':''}>💼 Fechou</option>
+          <option value="nope" ${d.status==='nope'?'selected':''}>❌ Sem interesse</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Responsável</label>
+        <input type="text" id="m-responsavel" value="${d.responsavel||''}">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Data visita</label>
+          <input type="date" id="m-data" value="${d.data_visita||''}">
+        </div>
+        <div class="form-group">
+          <label>Período</label>
+          <select id="m-periodo-sel">
+            <option value="" ${!d.periodo?'selected':''}>—</option>
+            <option value="manha" ${d.periodo==='manha'?'selected':''}>Manhã</option>
+            <option value="tarde" ${d.periodo==='tarde'?'selected':''}>Tarde</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Valor venda (R$)</label>
+          <input type="number" id="m-valor" step="0.01" value="${d.valor_venda||''}">
+        </div>
+        <div class="form-group">
+          <label>Produto</label>
+          <input type="text" id="m-produto" value="${d.produto||''}">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="m-notas">${d.notas||''}</textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+        <button class="btn-save" onclick="saveEditar()">Salvar</button>
+      </div>
+    `;
+  }
+  document.getElementById("modal-bg").classList.add("show");
+}
+
+function selectPill(btn, hiddenId, val) {
+  // Toggle pills in same group
+  const parent = btn.parentElement;
+  parent.querySelectorAll(".pill").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById(hiddenId).value = val;
+  if (hiddenId === "m-resp") renderRespOptions(val);
+}
+
+function renderRespOptions(val) {
+  const dyn = document.getElementById("m-dynamic");
+  const d = data.find(x => x.id === editingId);
+  const defaultDate = dateToKey(WEEK_DAYS[0]);
+  const todayK = new Date().toISOString().slice(0,10);
+  if (val === "sim") {
+    dyn.innerHTML = `
+      <div class="form-group">
+        <label>Nome do responsável</label>
+        <input type="text" id="m-responsavel" value="${d.responsavel||''}" placeholder="Ex: Maria">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Marcar visita - Data</label>
+          <input type="date" id="m-data" min="${todayK}" value="${defaultDate}">
+        </div>
+        <div class="form-group">
+          <label>Período</label>
+          <div class="pills">
+            <button type="button" class="pill" onclick="selectPill(this, 'm-periodo', 'manha')">☀ Manhã</button>
+            <button type="button" class="pill" onclick="selectPill(this, 'm-periodo', 'tarde')">🌇 Tarde</button>
+          </div>
+          <input type="hidden" id="m-periodo" value="">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="m-notas" placeholder="Combinou de ver tal coisa..."></textarea>
+      </div>
+    `;
+  } else if (val === "depois") {
+    dyn.innerHTML = `
+      <div class="form-group">
+        <label>Quando volta? (data sugerida)</label>
+        <input type="date" id="m-retornar" min="${todayK}" value="${defaultDate}">
+      </div>
+      <div class="form-group">
+        <label>Notas</label>
+        <textarea id="m-notas" placeholder="Recepcionista disse que ele volta dia tal..."></textarea>
+      </div>
+    `;
+  } else if (val === "nope") {
+    dyn.innerHTML = `
+      <div class="form-group">
+        <label>Motivo (opcional)</label>
+        <textarea id="m-notas" placeholder="Não tem orçamento, já tem sistema, etc."></textarea>
+      </div>
+    `;
+  }
+}
+
+function saveLiguei() {
+  const d = data.find(x => x.id === editingId);
+  const resp = document.getElementById("m-resp").value;
+  if (!resp) { alert("Diga se o responsável estava!"); return; }
+  if (resp === "sim") {
+    const date = document.getElementById("m-data").value;
+    const periodo = document.getElementById("m-periodo").value;
+    if (!date || !periodo) { alert("Marque data e período da visita"); return; }
+    d.responsavel = document.getElementById("m-responsavel").value;
+    d.data_visita = date;
+    d.periodo = periodo;
+    d.notas = document.getElementById("m-notas").value;
+    d.status = "agendada";
+    d.historico.push({ data: new Date().toISOString(), acao: "Liguei → resp. está, agendei pra " + date });
+    toast("🎉 Visita agendada!");
+  } else if (resp === "depois") {
+    d.retornar_data = document.getElementById("m-retornar").value;
+    d.notas = document.getElementById("m-notas").value;
+    d.status = "retornar";
+    d.historico.push({ data: new Date().toISOString(), acao: "Liguei → resp. não estava, retornar em " + d.retornar_data });
+    toast("📅 Marcado pra retornar");
+  } else {
+    d.notas = document.getElementById("m-notas").value;
+    d.status = "nope";
+    d.historico.push({ data: new Date().toISOString(), acao: "Liguei → sem interesse" });
+    toast("Arquivado");
+  }
+  save();
+  closeModal();
+  render();
+}
+
+function saveAgendar() {
+  const d = data.find(x => x.id === editingId);
+  const date = document.getElementById("m-data").value;
+  const periodo = document.getElementById("m-periodo").value;
+  if (!date || !periodo) { alert("Data e período obrigatórios"); return; }
+  d.responsavel = document.getElementById("m-responsavel").value;
+  d.data_visita = date;
+  d.periodo = periodo;
+  d.notas = document.getElementById("m-notas").value;
+  d.status = "agendada";
+  d.historico.push({ data: new Date().toISOString(), acao: "Agendado para " + date });
+  toast("🎉 Agendado!");
+  save();
+  closeModal();
+  render();
+}
+
+function saveVisitei() {
+  const d = data.find(x => x.id === editingId);
+  d.notas = document.getElementById("m-notas").value;
+  d.status = "visitei";
+  d.historico.push({ data: new Date().toISOString(), acao: "Visitada" });
+  toast("✅ Visita registrada");
+  save();
+  closeModal();
+  render();
+}
+
+function saveFechei() {
+  const d = data.find(x => x.id === editingId);
+  d.valor_venda = document.getElementById("m-valor").value;
+  d.produto = document.getElementById("m-produto").value;
+  d.notas = document.getElementById("m-notas").value;
+  d.status = "fechei";
+  d.historico.push({ data: new Date().toISOString(), acao: "Fechou! R$ " + d.valor_venda });
+  toast("🎉🎊 VENDA FECHADA!");
+  save();
+  closeModal();
+  render();
+}
+
+function saveEditar() {
+  const d = data.find(x => x.id === editingId);
+  d.status = document.getElementById("m-status").value;
+  d.responsavel = document.getElementById("m-responsavel").value;
+  d.data_visita = document.getElementById("m-data").value;
+  d.periodo = document.getElementById("m-periodo-sel").value;
+  d.valor_venda = document.getElementById("m-valor").value;
+  d.produto = document.getElementById("m-produto").value;
+  d.notas = document.getElementById("m-notas").value;
+  save();
+  closeModal();
+  render();
+  toast("Salvo");
+}
+
+function closeModal() {
+  document.getElementById("modal-bg").classList.remove("show");
+  editingId = null;
+  editingAction = null;
+}
+
+// ============ EXPORT/RESET ============
+function exportData() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Blitz_Semana_backup_" + new Date().toISOString().slice(0,10) + ".json";
+  a.click();
+  URL.revokeObjectURL(url);
+  toast("💾 Backup baixado");
+}
+
+function resetData() {
+  if (!confirm("⚠ Isso apaga TODO seu progresso e volta ao zero. Confirma?")) return;
+  if (!confirm("Última chance. Apagar tudo?")) return;
+  localStorage.removeItem(STORAGE);
+  load();
+  render();
+  toast("🔄 Resetado");
+}
+
+// ============ INIT ============
+document.getElementById("modal-bg").addEventListener("click", (e) => {
+  if (e.target.id === "modal-bg") closeModal();
+});
+document.getElementById("week-meta").textContent = `${WEEK_DAYS[0].getDate()}/${(WEEK_DAYS[0].getMonth()+1).toString().padStart(2,"0")} a ${WEEK_DAYS[4].getDate()}/${(WEEK_DAYS[4].getMonth()+1).toString().padStart(2,"0")}`;
+load();
+render();
+</script>
+</body>
+</html>
